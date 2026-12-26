@@ -1619,11 +1619,15 @@ export function createFormControl<
       let error;
       let isValid;
       let shouldFlushError = false;
-      let fieldValue = target.type
-        ? getFieldValue(field._f)
-        : getEventValue(event);
       const isBlurEvent =
         event.type === EVENTS.BLUR || event.type === EVENTS.FOCUS_OUT;
+      // files set with setValue are not in the input, so a blur must not read it
+      let fieldValue =
+        isBlurEvent && isFileInput(target)
+          ? get(_formValues, name)
+          : target.type
+            ? getFieldValue(field._f)
+            : getEventValue(event);
       const hasNoValidationEffect =
         !hasValidation(field._f) &&
         !_options.validate &&

@@ -871,6 +871,51 @@ describe('setValue', () => {
 
       expect(result.current.formState.errors?.test).toBeUndefined();
     });
+
+    it('keep files set on a required file input', async () => {
+      let methods!: UseFormReturn<{ resume: FileList | null }>;
+
+      const App = () => {
+        methods = useForm<{ resume: FileList | null }>();
+        const { errors } = methods.formState;
+
+        return (
+          <form>
+            <input
+              type="file"
+              aria-label="resume"
+              {...methods.register('resume', { required: 'required' })}
+            />
+            <p>{errors.resume ? errors.resume.message : 'no error'}</p>
+          </form>
+        );
+      };
+
+      render(<App />);
+
+      await act(async () => {
+        await methods.trigger('resume');
+      });
+      screen.getByText('required');
+
+      const files = Object.create(FileList.prototype, {
+        0: { value: new File(['resume'], 'resume.pdf'), enumerable: true },
+        length: { value: 1 },
+      }) as FileList;
+
+      await act(async () =>
+        methods.setValue('resume', files, { shouldValidate: true }),
+      );
+      screen.getByText('no error');
+
+      fireEvent.blur(screen.getByLabelText('resume'));
+      expect(methods.getValues('resume')).toBe(files);
+
+      await act(async () =>
+        methods.setValue('resume', null, { shouldValidate: true }),
+      );
+      screen.getByText('required');
+    });
   });
 
   describe('with dirty', () => {

@@ -86,7 +86,7 @@ export default async <T extends FieldValues>(
     ((valueAsNumber || isFileInput(ref)) &&
       isUndefined(ref.value) &&
       isUndefined(inputValue)) ||
-    (isHTMLElement(ref) && ref.value === '' && !_c) ||
+    (isHTMLElement(ref) && !isFileInput(ref) && ref.value === '' && !_c) ||
     inputValue === '' ||
     ((Array.isArray(inputValue) || isFileList(inputValue)) &&
       !inputValue.length);
